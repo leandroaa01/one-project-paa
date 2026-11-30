@@ -3,12 +3,11 @@
 \usepackage{graphicx,url}
 \usepackage[utf8]{inputenc}
 \usepackage[brazil]{babel}
-\usepackage[latin1]{inputenc}     
 \usepackage{amsmath}
 \sloppy
 
 
-\title{Heurísticas e Busca Exata para o Problema de Bin Packing}
+\title{Heurísticas, Algoritmos Exatos e Meta-heurística para o Problema de Bin Packing}
 
 \author{Leandro A. De Araujo\inst{1}, Daniel C. Dos Santos\inst{1}}
 
@@ -21,11 +20,11 @@
 \maketitle
 
 \begin{abstract}
-This work compares four heuristics for the bin packing problem with two exact methods: Branch and Bound and a randomized Las Vegas variant. Experiments on 40 OR-Library instances showed mean excesses of 1.00 and 0.98 bins for the repacking heuristics at capacities 150 and 176, respectively. At capacity 150, the exact methods achieved a mean excess of 0.70 bins and proved optimality in 12 instances.
+This work compares four heuristics and one metaheuristic for the bin packing problem with two exact methods: Branch and Bound and a randomized Las Vegas variant. The metaheuristic is Simulated Annealing. Experiments on 40 OR-Library instances showed mean excesses of 1.00 and 0.98 bins for the repacking heuristics at capacities 150 and 176, respectively. After calibrating the initial temperature, three independent runs per instance with $T_0=0.3$ produced a mean excess of 2.24 bins, without reaching the known reference in any of 120 executions. At capacity 150, the exact methods achieved a mean excess of 0.70 bins and proved optimality in 12 instances.
 \end{abstract}
 
 \begin{resumo}
-Este trabalho compara quatro heurísticas para o problema do \textit{bin packing} com dois métodos exatos: Branch and Bound e uma variante aleatorizada Las Vegas. Nos experimentos com 40 instâncias da OR-Library, as heurísticas com remanejamento tiveram excesso médio de 1,00 e 0,98 bin nas capacidades 150 e 176, respectivamente. Na capacidade 150, os métodos exatos obtiveram excesso médio de 0,70 bin e comprovaram a otimalidade em 12 instâncias.
+Este trabalho compara quatro heurísticas e uma meta-heurística para o problema do \textit{bin packing}, além de dois métodos exatos: Branch and Bound e uma variante aleatorizada Las Vegas. A meta-heurística implementada foi o Simulated Annealing. Nos experimentos com 40 instâncias da OR-Library, as heurísticas com remanejamento tiveram excesso médio de 1,00 e 0,98 bin nas capacidades 150 e 176, respectivamente. Após a calibração da temperatura inicial, três execuções independentes por instância com $T_0=0{,}3$ obtiveram excesso médio de 2{,}24 bins e não alcançaram a referência conhecida em nenhuma das 120 execuções. Na capacidade 150, os métodos exatos obtiveram excesso médio de 0,70 bin e comprovaram a otimalidade em 12 instâncias.
 \end{resumo}
 
 \section{Introdução}
@@ -37,6 +36,8 @@ Nesse contexto, cada item possui uma medida diferente. No modelo mais clássico 
 Como o problema é computacionalmente difícil, heurísticas construtivas são úteis para produzir soluções viáveis em tempo prático \cite{ambrose2025}. Este trabalho implementa e analisa quatro estratégias: First Fit (FF), First Fit Decreasing com uma etapa adicional de remanejamento (FFDR), Best Fit e Best Fit Decreasing com uma etapa adicional de remanejamento (BFDR).
 
 Como o problema é computacionalmente difícil, heurísticas construtivas são úteis para produzir soluções viáveis em tempo prático \cite{ambrose2025}. Na primeira unidade, este trabalho implementou e analisou quatro estratégias: First Fit (FF), First Fit Decreasing com remanejamento (FFDR), Best Fit (BF) e Best Fit Decreasing com remanejamento (BFDR). Dando continuidade ao projeto, na segunda unidade também foi implementado um algoritmo exato baseado em Branch and Bound, cujos resultados são comparados aos das quatro heurísticas já estudadas. Além disso, é analisada uma variação aleatorizada do Branch and Bound, denominada Las Vegas.
+
+Na terceira unidade, foi implementada a meta-heurística Simulated Annealing para o problema. O algoritmo representa uma solução como uma permutação dos itens e utiliza a estratégia Best Fit para decodificá-la em bins. Também foram realizados experimentos para calibrar a temperatura inicial e avaliar os resultados da meta-heurística nas instâncias utilizadas nas unidades anteriores.
 
 \section{Descrição Matemática e Complexidade}
 
@@ -57,6 +58,10 @@ Sendo assim, não se conhece até hoje um algoritmo polinomial que encontre semp
 Entre os métodos exatos para o Bin Packing estão os algoritmos baseados em Branch and Bound. Korf (2002) descreve o método clássico de Martello e Toth, que processa os itens em ordem decrescente e ramifica entre as possibilidades de colocá-los nos bins existentes ou abrir novos bins. O artigo também apresenta o \textit{Bin Completion}, que explora diferentes formas de completar um bin, em vez de decidir a cada etapa onde colocar o próximo item \cite{korf2002}.
 
 Fukunaga e Korf (2007) desenvolvem melhorias para o \textit{Bin Completion} e o aplicam a diferentes problemas de empacotamento e cobertura. Para o Bin Packing clássico, os autores relatam que a abordagem não foi competitiva com os métodos baseados em \textit{cutting stock} considerados no estudo \cite{fukunaga2007}. Neste projeto, foi implementada uma busca item a item baseada em Branch and Bound, e não o \textit{Bin Completion}.
+
+\subsection{Estado da Arte em Meta-heurísticas}
+
+As meta-heurísticas combinam procedimentos de busca local com estratégias que exploram o espaço de soluções e ajudam a escapar de ótimos locais. O Simulated Annealing é uma dessas estratégias e utiliza um critério probabilístico inspirado no processo físico de recozimento. Durante a busca, soluções piores também podem ser aceitas, e a probabilidade de aceitação diminui conforme a temperatura é reduzida. A literatura discute diferentes formas de definir o resfriamento, o número de iterações e os critérios de parada, que influenciam os resultados obtidos em tempo limitado \cite{delahaye2019}.
 
 \section{Heurísticas e Implementação}
 
@@ -164,9 +169,27 @@ Na geração das tabelas, porém, a busca pode ser interrompida pelo limite de t
 
 O Las Vegas mantém a mesma complexidade assintótica do Branch and Bound, com pior caso exponencial. A ordem aleatória pode alterar a quantidade de nós visitados, mas não muda esse pior caso. Na geração dos resultados para este relatório, o limite configurado foi de 1200 segundos por instância.
 
+\section{Meta-heurística Implementada}
+
+\subsection{Simulated Annealing}
+
+Neste projeto, foi implementado o Simulated Annealing para minimizar o número de bins utilizados. Uma solução é representada por uma permutação dos índices dos itens. A solução inicial é obtida pelo embaralhamento desses índices e, em seguida, é decodificada com a estratégia Best Fit.
+
+A cada iteração, o algoritmo seleciona duas posições distintas da permutação e troca os itens correspondentes. A nova permutação é decodificada novamente por Best Fit, e a qualidade da solução é avaliada pelo número de bins utilizados. Dessa forma, a busca explora diferentes ordens de inserção dos itens, mantendo um empacotamento válido.
+
+Quando a solução vizinha utiliza a mesma quantidade ou menos bins que a atual, ela é aceita. Quando utiliza mais bins, pode ser aceita com probabilidade $e^{-\Delta/T}$, em que $\Delta$ é o aumento no número de bins e $T$ é a temperatura corrente. O algoritmo mantém registro da melhor solução encontrada ao longo da execução.
+
+Na configuração utilizada, a temperatura inicial é $T_0=0{,}3$ e a temperatura mínima é $0{,}003$. O resfriamento é geométrico, com 30 níveis. Em cada nível, são executadas $\max(50,n)$ iterações, em que $n$ é o número de itens da instância.
+
+\subsubsection{Complexidade}
+
+Seja $I$ o número total de iterações da execução e $n$ o número de itens. Em cada iteração, o algoritmo gera uma permutação vizinha e a decodifica pelo Best Fit. Como essa estratégia pode percorrer todos os bins para cada item, o custo da decodificação é $O(n^2)$ no pior caso. Portanto, o custo total é $O(In^2)$. O espaço utilizado é $O(n)$.
+
+Na configuração utilizada, o número total de iterações é $I=30\max(50,n)$. Como as instâncias têm pelo menos 50 itens, o custo total nessa configuração é $O(n^3)$.
+
 \section{Instâncias Utilizadas}
 
-Para avaliar as heurísticas que implementamos, foram utilizadas instâncias do problema de Bin Packing disponibilizadas pela OR-Library, uma biblioteca de conjuntos de testes para diferentes problemas de otimização. As instâncias utilizadas foram originalmente fornecidas por E. Falkenauer, em 1994, e estão disponíveis na biblioteca \cite{orlibrary}.
+Para avaliar os algoritmos que implementamos, foram utilizadas instâncias do problema de Bin Packing disponibilizadas pela OR-Library, uma biblioteca de conjuntos de testes para diferentes problemas de otimização. As instâncias utilizadas foram originalmente fornecidas por E. Falkenauer, em 1994, e estão disponíveis na biblioteca \cite{orlibrary}.
 
 Neste projeto, foram utilizados os arquivos \texttt{binpack1.txt} e \texttt{binpack2.txt}, contendo 20 instâncias cada, totalizando 40 casos de teste. O primeiro arquivo possui instâncias identificadas de \texttt{u120\_00} até \texttt{u120\_19}, cada uma com 120 itens. Já o segundo possui instâncias de \texttt{u250\_00} até \texttt{u250\_19}, cada uma com 250 itens.
 
@@ -174,11 +197,11 @@ Em ambos os conjuntos, as caixas possuem capacidade fixa de 150 unidades, enquan
 
 Já sobre como os arquivos estão escritos, a primeira linha indica a quantidade total de instâncias presentes. Em seguida, cada instância possui um identificador e uma linha contendo três valores: a capacidade das caixas, a quantidade de itens e o número de caixas da melhor solução conhecida. Por fim, são apresentados os tamanhos de todos os itens, um por linha.
 
-A melhor solução conhecida é utilizada como referência para comparar a qualidade das soluções produzidas pelas heurísticas. Entretanto, segundo a OR-Library \cite{orlibrary}, nem todos esses valores são ótimos comprovados, como as instâncias \texttt{u120\_08}, \texttt{u120\_19}, \texttt{u250\_07}, \texttt{u250\_12} e \texttt{u250\_13}. Enquanto isso, as demais possuem soluções ótimas conhecidas.
+A melhor solução conhecida é utilizada como referência para comparar a qualidade das soluções produzidas pelas heurísticas, algoritmos exatos e meta-heurísticas. Entretanto, segundo a OR-Library \cite{orlibrary}, nem todos esses valores são ótimos comprovados, como as instâncias \texttt{u120\_08}, \texttt{u120\_19}, \texttt{u250\_07}, \texttt{u250\_12} e \texttt{u250\_13}. Enquanto isso, as demais possuem soluções ótimas conhecidas.
 
 \section{Experimentos e Resultados}
 
-Os resultados são apresentados em duas partes: primeiro, os das heurísticas implementadas na primeira unidade; em seguida, os dos algoritmos exatos. A comparação entre os resultados das heurísticas com os métodos exatos está na conclusão.
+Os resultados são apresentados em três partes: primeiro, os das heurísticas implementadas na primeira unidade; em seguida, os dos algoritmos exatos; por fim, os do Simulated Annealing, precedidos pela calibração da temperatura inicial. A comparação entre os resultados dos algoritmos está na conclusão.
 
 \subsection{Resultados das Heurísticas}
 
@@ -261,6 +284,24 @@ Para observar a variação entre os caminhos aleatorizados, a instância \texttt
 
 Mesmo na execução de 12 horas, a otimalidade não foi comprovada: foram encontrados 104 bins, mas o limite inferior global permaneceu em 103. Portanto, o resultado coincide com a melhor solução conhecida, mas ainda não permite afirmar que ela seja ótima.
 
+\subsection{Resultados da Meta-heurística: Calibração dos Parâmetros}
+
+Foram testados dez valores para a temperatura inicial: $0{,}05$, $0{,}1$, $0{,}2$, $0{,}3$, $0{,}4$, $0{,}5$, $0{,}75$, $1$, $1{,}5$ e $3$. Cada valor foi executado três vezes em cada uma das 40 instâncias, totalizando 120 execuções por temperatura e 1.200 execuções na calibração. Foram utilizadas as mesmas sementes para comparar as temperaturas nas mesmas instâncias e repetições.
+
+Para cada temperatura inicial, a temperatura mínima correspondeu a $1\%$ do valor inicial. Também foram utilizados 30 níveis de temperatura e $\max(50,n)$ iterações por nível. Foi escolhido o valor que obteve a menor média de bins (em caso de empate, seria selecionada a menor temperatura inicial).
+
+A calibração selecionou $T_0=0{,}3$, que obteve média de $77{,}5917$ bins e excesso médio de 2{,}1667 bins. A tabela também apresenta testes complementares com $T_0=0{,}05$, $0{,}4$, $0{,}75$ e $3$, usando uma semente padrão e uma aleatória. 
+
+\includegraphics[width=0.7\textwidth]{table-calibracao-temperatura-SA.png}
+
+\subsection{Resultados da Meta-heurística: Simulated Annealing}
+
+A avaliação final utilizou $T_0=0{,}3$ e três sementes independentes para cada instância, totalizando 120 execuções. As sementes-base utilizadas foram \texttt{20270101}, \texttt{20270201} e \texttt{20270301}. A tabela resume os resultados por família de instâncias.
+
+\includegraphics[width=0.7\textwidth]{table-resultados-SA-T0-0.3.png}
+
+Nas 120 execuções, o excesso médio foi de 2{,}24 bins. A média dos gaps das execuções foi de 2{,}91\%, e nenhuma execução alcançou a referência conhecida. A melhor solução observada foi de 47 bins na família \texttt{u120} e 100 bins na família \texttt{u250}.
+
 \section{Conclusão}
 
 \subsection{Conclusão das Heurísticas}
@@ -273,11 +314,19 @@ Com limite de 20 minutos, Branch and Bound e Las Vegas apresentaram os mesmos re
 
 Os testes progressivos do Las Vegas na instância \texttt{u250\_07} também não comprovaram a otimalidade, mesmo com 12 horas. Em sete das oito execuções, foram encontrados 104 bins; na execução de 4 horas, foram encontrados 105. Como cada tentativa usou uma semente diferente, os caminhos percorridos e as melhores soluções viáveis variaram. O limite inferior global permaneceu em 103 bins, portanto não foi possível comprovar que a solução de 104 bins era ótima.
 
-\subsection{Comparação entre Heurísticas e Métodos Exatos}
+\subsection{Conclusão da Meta-heurística: Simulated Annealing}
+
+A calibração selecionou $T_0=0{,}3$. Nas três execuções por instância, o Simulated Annealing apresentou excesso médio de 2{,}24 bins. O excesso médio foi de 1{,}33 bins na família \texttt{u120} e de 3{,}15 bins na família \texttt{u250}. Nenhuma das 120 execuções alcançou a referência conhecida.
+
+\subsection{Comparação entre Heurísticas, Métodos Exatos e Meta-heurística}
 
 Na capacidade 150, os métodos exatos tiveram excesso médio de 0,70 bin, abaixo do excesso de 1,00 bin das heurísticas com remanejamento, 4,73 do First Fit e 4,38 do Best Fit. Por instância, Branch and Bound e Las Vegas encontraram soluções melhores que as heurísticas com remanejamento em 12 casos e iguais nas outras 28.
 
 Embora os métodos exatos tenham encontrado soluções com o mesmo número de bins da melhor solução conhecida em 15 instâncias, comprovaram a otimalidade em apenas 12. Nas outras três, a busca foi interrompida pelo limite de tempo. Assim, os resultados indicam que os métodos exatos melhoraram a qualidade média das soluções na capacidade 150, mas nem sempre tiveram tempo para provar que eram ótimas. Para a capacidade 176, como os métodos exatos não foram executados, a comparação ficou restrita às heurísticas.
+
+Na capacidade 150, o Simulated Annealing apresentou excesso médio de $2{,}24$ bins. Esse resultado foi melhor que os do First Fit e do Best Fit, cujos excessos médios foram de $4{,}73$ e $4{,}38$ bins, respectivamente, mas ficou atrás das heurísticas com remanejamento, com $1{,}00$ bin, e dos métodos exatos, com $0{,}70$ bin.
+
+Em contrapartida, cada execução do Simulated Annealing levou, em média, 112 ms. Nos métodos exatos, 28 das 40 buscas atingiram o limite de 1200 segundos por instância. Nas condições avaliadas, o Simulated Annealing foi uma alternativa para obter rapidamente uma solução viável, enquanto os métodos exatos foram mais adequados quando havia tempo para buscar uma solução melhor e comprovar sua otimalidade.
 
 \bibliographystyle{sbc}
 \bibliography{referencias}
