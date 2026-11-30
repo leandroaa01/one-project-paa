@@ -24,7 +24,18 @@ O programa le instancias dos arquivos `data/binpack1.txt` e `data/binpack2.txt`,
 
 ### Terceira unidade
 
-- **Simulated Annealing:** representa uma solucao como uma permutacao dos itens, usa Best-Fit para decodifica-la em bins e troca pares de itens para explorar vizinhos. Solucoes piores podem ser aceitas conforme a temperatura; o algoritmo guarda a melhor solucao encontrada.
+- **Simulated Annealing:** implementa uma meta-heuristica probabilistica baseada em resfriamento. Uma solucao candidata e representada por uma permutacao dos indices dos itens; a permutacao inicial e embaralhada e decodificada com Best-Fit para produzir os bins.
+
+  Cada vizinho e criado trocando aleatoriamente a posicao de dois itens. Se o vizinho usa menos bins, ele e aceito automaticamente. Vizinho com mais bins pode ser aceito pela probabilidade `exp(-delta / temperatura)`, onde `delta` e o aumento no numero de bins. O algoritmo reinicia a busca com a semente configurada, registra a melhor solucao encontrada e valida se todos os itens foram preservados e se as capacidades nao foram ultrapassadas.
+
+  Os parametros padrao sao temperatura inicial `T0 = 0,3`, temperatura minima `0,003`, `30` niveis de temperatura e pelo menos `50` iteracoes por nivel. O algoritmo usa um resfriamento geometrico:
+
+  ```text
+  alpha = (temperatura_minima / temperatura_inicial) ^ (1 / quantidade_de_niveis)
+  temperatura = temperatura * alpha
+  ```
+
+  O numero de iteracoes em cada nivel e o maior valor entre `50` e a quantidade de itens da instancia. Portanto, instancias com `250` itens executam `250` iteracoes por nivel.
 
 ## Menu principal
 
@@ -57,13 +68,21 @@ As tabelas usam a capacidade registrada em cada instancia.
 
 Os CSV sao escritos em `data/output/`. Os nomes evitam sobrescrever execucoes anteriores quando o mesmo tipo de tabela ja existe.
 
-A tabela comum do Simulated Annealing grava a semente base e a semente de cada instancia, os parametros usados, o numero de bins e o tempo de execucao. Pressione Enter para usar a semente fixa `20261123`, digite `a` para sortear uma nova ou informe outro numero. A semente base escolhida aparece na tela e no CSV; informar a mesma novamente reproduz as mesmas sementes por instancia.
+A tabela normal do Simulated Annealing (`resultados_SimulatedAnnealing-*.csv`) grava o arquivo e a instancia, a quantidade de itens, a capacidade, o melhor resultado conhecido, os parametros de temperatura e resfriamento, a semente base, a semente da instancia, o numero de bins encontrado, o excesso em relacao ao otimo e o tempo em milissegundos. A semente base pode ser escolhida ao gerar a tabela:
 
-A calibracao testa temperaturas iniciais de 0,05; 0,1; 0,2; 0,3; 0,4; 0,5; 0,75; 1; 1,5; e 3. Para cada uma, executa tres repeticoes em todas as 40 instancias, com sementes pareadas entre temperaturas. A temperatura minima e 1% da temperatura inicial, com 30 niveis e pelo menos 50 iteracoes por nivel. Sao gravados um CSV com cada execucao e outro com as medias por temperatura. A semente base padrao tambem e `20261123`. A melhor temperatura inicial e escolhida pela menor media de bins; em empate, vence a menor temperatura inicial.
+- pressione Enter para usar `20261123`;
+- digite `a` para sortear uma semente aleatoria;
+- informe outro inteiro sem sinal entre `0` e `4294967295`.
 
-Na calibracao atual, a temperatura inicial selecionada foi 0,3. A execucao normal usa esse valor, temperatura minima 0,003, 30 niveis e pelo menos 50 iteracoes por nivel.
+Reutilizar uma semente gera as mesmas sementes por instancia. Cada instancia recebe `semente_base + numero_da_instancia`.
 
-A opcao 7 gera uma tabela normal usando o T0 informado pelo usuario, entre 0,05 e 8,0. A temperatura minima sera 1% do T0, com os mesmos 30 niveis e pelo menos 50 iteracoes por nivel. O CSV registra o T0 escolhido e as sementes usadas.
+A calibracao (`calibracao_temperatura_SA-*.csv`) testa as temperaturas iniciais `0,05; 0,1; 0,2; 0,3; 0,4; 0,5; 0,75; 1; 1,5; e 3,0`. Para cada temperatura, executa tres repeticoes em todas as instancias dos dois arquivos, com sementes pareadas entre temperaturas. Para cada repeticao e temperatura sao registrados repeticao, semente, bins, excesso e tempo. O arquivo `resumo_calibracao_temperatura_SA-*.csv` consolida a media de bins, media de excesso, melhores e piores resultados, numero de solucoes que atingiram a referencia e tempo medio.
+
+A temperatura minima usada na calibracao e `1%` da temperatura inicial. Assim, os 30 niveis e o minimo de 50 iteracoes sao mantidos em cada configuracao. A melhor temperatura inicial e definida pela menor media de bins; em caso de empate, escolhe-se a menor temperatura.
+
+Na calibracao registrada no projeto, `T0 = 0,3` obteve a menor media de bins. A execucao normal usa esse valor, com temperatura minima `0,003` e os mesmos 30 niveis e 50 iteracoes minimas.
+
+A opcao 7 gera uma tabela normal usando o `T0` informado pelo usuario, entre `0,05` e `8,0`. A temperatura minima sera `1%` do `T0`, mantendo 30 niveis e pelo menos 50 iteracoes por nivel. O CSV registra o T0 escolhido e as sementes usadas.
 
 ## Estrutura do repositorio
 
@@ -81,8 +100,9 @@ A opcao 7 gera uma tabela normal usando o T0 informado pelo usuario, entre 0,05 
 │       ├── resultados_FirstFit.csv
 │       ├── resultados_BranchAndBound-600s.csv
 │       ├── resultados_LasVegas-1200s.csv
-│       ├── calibracao_temperatura_SA.csv
-│       └── resumo_calibracao_temperatura_SA.csv
+│       ├── resultados_SimulatedAnnealing-*.csv
+│       ├── calibracao_temperatura_SA-*.csv
+│       └── resumo_calibracao_temperatura_SA-*.csv
 ├── docs/
 │   └── relatorio/
 ├── include/
@@ -95,6 +115,7 @@ A opcao 7 gera uma tabela normal usando o T0 informado pelo usuario, entre 0,05 
 │   ├── DadosFirstFit.hpp
 │   ├── DadosBranchAndBound.hpp
 │   ├── DadosLasVegas.hpp
+│   ├── DadosSA.hpp
 │   └── strategies/
 │       ├── FirstFit.hpp
 │       ├── FirstFitDecreasingRepack.hpp
